@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -10,8 +11,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
-DB_PATH = ROOT / "room_to_bloom.db"
-PORT = 8000
+DB_PATH = Path(os.environ.get("DB_PATH", ROOT / "room_to_bloom.db"))
+PORT = int(os.environ.get("PORT", "8000"))
 
 PROJECTS = [
     ("The Sunday House", "Modern", "Living room · Bengaluru", "photo-1600210492486-724fe5c67fb0", "Soft curves, warm oak, and a little sunshine in every corner.", "modern living room makeover step by step interior design"),
@@ -151,6 +152,6 @@ class SiteHandler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     initialize_db()
-    print(f"Room to Bloom is ready at http://127.0.0.1:{PORT}")
+    print(f"Room to Bloom is ready on port {PORT}")
     print(f"SQLite database: {DB_PATH}")
-    ThreadingHTTPServer(("127.0.0.1", PORT), SiteHandler).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", PORT), SiteHandler).serve_forever()
